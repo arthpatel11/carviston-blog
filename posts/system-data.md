@@ -36,7 +36,6 @@ Apple names these: log files, caches, memory that macOS writes to the disk, temp
 </figure>
 
 <style>
-/* The bar is the disk. The part without a name opens into what is in it, in one colour. */
 .drawing { margin-block: 40px; font-size: 16px; line-height: 24px; --cols: 54fr 28fr 18fr; }
 .drawing svg:not(.fan) { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .drawing .names { display: grid; grid-template-columns: var(--cols); align-items: end; margin-bottom: 8px; color: var(--ink2); }
