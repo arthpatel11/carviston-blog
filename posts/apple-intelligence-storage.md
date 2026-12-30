@@ -1,7 +1,7 @@
 ---
-title: Apple Intelligence storage on macOS 27: can you delete it?
-description: How much space Apple Intelligence takes on a Mac with macOS 27, where to see the figure, and what you can and cannot do about it.
-answer: In macOS 27, Apple offers no way to delete Apple Intelligence from your Mac. Apple states it uses up to 8 GB or 14 GB, depending on the Mac, though some Macs have shown much more. You can turn off single features, but do not count on that to free space.
+title: "Apple Intelligence storage on macOS 27: can you delete it?"
+description: "How much space Apple Intelligence takes on a Mac with macOS 27, where to see the figure, and what you can and cannot do about it."
+answer: "In macOS 27, Apple offers no way to delete Apple Intelligence from your Mac. Apple states it uses up to 8 GB or 14 GB, depending on the Mac, though some Macs have shown much more. You can turn off single features, but do not count on that to free space."
 date: 2026-12-30
 sources:
   - { name: "Apple: Get started with the next generation of Apple Intelligence", address: "https://support.apple.com/en-us/121115" }
@@ -31,9 +31,9 @@ Some Macs have shown more than Apple's figures:
 
 <figure class="drawing">
 <ul>
-<li><b>MacBook Air, M1</b><div class="line"><span>Apple</span><div class="track" aria-hidden="true"><i class="w8"></i></div><em>up to 8 GB</em></div><div class="line"><span>Seen</span><div class="track" aria-hidden="true"><i class="seen w14"></i></div><em>about 14 GB</em></div></li>
-<li><b>Mac mini, M4 Pro</b><div class="line"><span>Apple</span><div class="track" aria-hidden="true"><i class="w14"></i></div><em>up to 14 GB</em></div><div class="line"><span>Seen</span><div class="track" aria-hidden="true"><i class="seen w20"></i></div><em>20.67 GB</em></div></li>
-<li><b>MacBook Air, M3</b><div class="line"><span>Apple</span><div class="track" aria-hidden="true"><i class="w14"></i></div><em>up to 14 GB</em></div><div class="line"><span>Seen</span><div class="track" aria-hidden="true"><i class="seen w22"></i></div><em>22.42 GB</em></div></li>
+<li><b>MacBook Air, M1</b><div class="line"><span>Apple</span><div class="track" aria-hidden="true"><i class="w8"></i></div><span class="size">up to 8 GB</span></div><div class="line"><span>Seen</span><div class="track" aria-hidden="true"><i class="seen w14"></i></div><span class="size">about 14 GB</span></div></li>
+<li><b>Mac mini, M4 Pro</b><div class="line"><span>Apple</span><div class="track" aria-hidden="true"><i class="w14"></i></div><span class="size">up to 14 GB</span></div><div class="line"><span>Seen</span><div class="track" aria-hidden="true"><i class="seen w20"></i></div><span class="size">20.67 GB</span></div></li>
+<li><b>MacBook Air, M3</b><div class="line"><span>Apple</span><div class="track" aria-hidden="true"><i class="w14"></i></div><span class="size">up to 14 GB</span></div><div class="line"><span>Seen</span><div class="track" aria-hidden="true"><i class="seen w22"></i></div><span class="size">22.42 GB</span></div></li>
 </ul>
 <figcaption>Apple Intelligence storage on a Mac: Apple's stated limit and the figure seen. MacRumors saw the Mac mini figure. The two MacBook Air figures are from Ars Technica, as MacRumors reports them.</figcaption>
 </figure>
@@ -45,7 +45,7 @@ Some Macs have shown more than Apple's figures:
 .drawing b { color: var(--ink); }
 .drawing .line { display: grid; grid-template-columns: 48px 1fr 96px; gap: 12px; align-items: center; }
 .drawing span { color: var(--ink2); }
-.drawing em { font-style: normal; color: var(--ink); }
+.drawing .size { color: var(--ink); }
 .drawing .track i { display: block; height: 16px; border-radius: 4px; background: var(--bar); }
 .drawing .track .seen { background: var(--m1); }
 .drawing .track .w8 { width: 33.3%; }
