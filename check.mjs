@@ -25,6 +25,31 @@ const styles = (text) => text.replace(/^<style>\n([^]*?)\n<\/style>$/gm, (_, ins
 const rest = (text, tags) => text.replace(tags, '').replace(/^<>$/gm, '').match(/<[^]{0,60}/);
 const attributes = (text, tags) => { for (const [found] of text.matchAll(tags)) for (const [, value] of found.matchAll(/\s(?!href=)[\w-]+="([^"]*)"/g)) if (value !== 'http://www.w3.org/2000/svg') css(value); };
 
+// A reader trusts what stands here, so a command may only read, and a link may only go to a site that is named. More are added here by hand.
+const sites = ['carviston.com', 'apple.com', 'stackexchange.com', 'wikipedia.org', 'support.google.com', 'support.microsoft.com', 'support.mozilla.org',
+  'eclecticlight.co', 'macrumors.com', '9to5mac.com', 'appleinsider.com', 'arstechnica.com', 'macworld.com', 'tidbits.com', 'sixcolors.com', 'mjtsai.com',
+  'osxdaily.com', 'howtogeek.com', 'tomsguide.com', 'theverge.com', 'deepakness.com',
+  'macpaw.com', 'daisydiskapp.com', 'mintstorage.app', 'omnigroup.com', 'freemacsoft.net', 'titanium-software.fr'];
+const links = (text) => { for (const [found] of text.matchAll(/https?:[^\s<>"'`)\]}]*/gi)) {
+  const link = URL.parse(found);
+  if (!link || link.protocol !== 'https:' || link.username || link.password || link.port || !sites.some((site) => link.hostname === site || link.hostname.endsWith(`.${site}`))) refuse('a link to a site that is not in its list', [found]);
+  if (/\.(?:dmg|pkg|mpkg|zip|gz|tgz|xz|iso|app|sh|command|scpt|jar|mobileconfig|shortcut)$/i.test(decodeURIComponent(link.pathname))) refuse('a link to a download', [found]);
+} };
+const reads = /^(?:(?:du|df|ls|ps|wc|head|tail|uptime|sw_vers|vm_stat|memory_pressure$|top -l|tmutil (?:list\w+|latestbackup|destinationinfo)|diskutil (?:list|info|apfs list)|system_profiler)(?: [\w~/.,:*%+ -]+)?|sort(?: -[hnrk\d]+)*|sysctl(?: -n)? [\w.]+)$/;
+const place = /^(?:[\w.@+-]+|(?:~|\/(?:Library|System|Users|Applications|Volumes|private|var|tmp))(?:\/(?:(?! -)[\w~/.,*+() -])*)?)$/;
+const reading = (line) => line.replace(/ 2>\/dev\/null/g, '').split('|').every((part) => reads.test(part.trim()));
+const risky = /\b(?:sudo|curl|nscurl|wget|osascript|base64|xattr|csrutil|spctl|launchctl|chmod|chown|killall)\b|\brm\s+[-~/*"']|\bdefaults\s+(?:write|delete)\b|\b(?:brew|npm|pip3?)\s+install\b|\|\s*(?:\/\S*\/)?(?:ba|z|da|k|c|tc)?sh\b|\b(?:ba|z)?sh\s+-c\b|\b(?:python3?|perl|ruby|node|php)\s+-[ce]\b|\$\(/i;
+const commands = (text, blocks, words) => {
+  refuse('this command', text.match(new RegExp(`(?:${risky.source})[^]{0,40}`, 'i')));
+  for (const line of blocks.flatMap((block) => block.split('\n'))) if (line.trim() && !reading(line)) refuse('a command that is not known to only read', [line.trim()]);
+  for (const word of words) if (!place.test(word) && !reading(word)) refuse('this as code, only a name, a path or a command that reads', [word]);
+};
+const fence = /^ *(`{3,}|~{3,})[^\n]*\n([^]*?)\n *\1 *$/gm;
+const written = (post, text) => {
+  links(post);
+  commands(post, [...text.matchAll(fence)].map(([, , block]) => block), [...text.replace(fence, '').matchAll(/`([^`]+)`/g)].map(([, word]) => word));
+};
+
 if (!/^(?:.*\/)?posts\/[a-z0-9]+(-[a-z0-9]+)*\.md$/.test(file)) stop(`This is not the name of a post: ${file}`);
 const post = readFileSync(file, 'utf8');
 const text = styles(post);
@@ -33,6 +58,7 @@ refuse('this tag', rest(text, tag(drawn)));
 refuse('a letter written as a code', post.match(/&(?:#|[a-z]+;)|\\[xuU][0-9a-f]/i));
 refuse('a picture from a file', post.match(/!\[[^]{0,60}/));
 refuse('a link that is not to https or this site', post.match(/\]\((?!\/(?![/\\])|https:\/\/|#)[^]{0,60}|\]:[^]{0,60}/));
+written(post.replaceAll('xmlns="http://www.w3.org/2000/svg"', ''), text);
 
 // The fields at the top. The build of the website reads them as YAML, where text without quotes breaks at a colon.
 const [, top] = post.match(/^---\n([^]*?)\n---\n/) ?? stop('The post does not begin with its fields between two lines of ---.');
