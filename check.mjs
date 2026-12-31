@@ -13,7 +13,7 @@ const tag = (tags, more = '') => new RegExp(`</?(?:${tags})(?:\\s+(?:(?:${names}
 
 // A style may not load anything, hide something behind an escape, a comment or a quote, lie over the page, or touch more than the drawing.
 // It leaves <> in its place, which no tag can hold. Taken out without it, a style inside a tag would hide what it does to that tag.
-const css = (text) => refuse('this in a style', text.match(/\\|<|\/\*|\/\/|@(?!media )|url\((?!#)|image-set|position|z-index/i));
+const css = (text) => refuse('this in a style', text.match(/\\|<|\/\*|\/\/|@(?!media )|url\((?!#)|image-set|position|z-index|mono|courier|menlo/i));
 const styles = (text) => text.replace(/^<style>\n([^]*?)\n<\/style>$/gm, (_, inside) => {
   css(inside);
   refuse('a quote in a style', inside.match(/["'][^]{0,60}/));
@@ -36,9 +36,9 @@ const link = (found) => {
   if (/\.(?:dmg|pkg|mpkg|zip|gz|tgz|xz|iso|app|sh|command|scpt|jar|mobileconfig|shortcut)$/i.test(decodeURIComponent(to.pathname))) refuse('a link to a download', [found]);
 };
 const reads = /^(?:(?:du|df|ls|ps|wc|head|tail|uptime|sw_vers|vm_stat|memory_pressure$|top -l|tmutil (?:list\w+|latestbackup|destinationinfo)|diskutil (?:list|info|apfs list)|system_profiler)(?: [\w~/.,:*%+ -]+)?|sort(?: -[hnrk\d]+)*|sysctl(?: -n)? [\w.]+)$/;
-const place = /^(?:[\w.@+-]+|(?:~|\/(?:Library|System|Users|Applications|Volumes|private|var|tmp))(?:\/(?:(?! -)[\w~/.,*+() -])*)?)$/;
+const place = /^(?!.*(?:\.\.| [~/]|\/s?bin\b|\/MacOS\b))(?:[\w.@+-]+|(?:~|\/(?:Library|System|Users|Applications|Volumes|private|var|tmp))(?:\/(?:(?! -)[\w~/.,*+() -])*)?)$/;
 const reading = (line) => line.replace(/ 2>\/dev\/null/g, '').split('|').every((part) => reads.test(part.trim()));
-const risky = /\b(?:sudo|curl|nscurl|wget|osascript|base64|xattr|csrutil|spctl|launchctl|chmod|chown|killall)\b|\brm\s+[-~/*"']|\bdefaults\s+(?:write|delete)\b|\b(?:brew|npm|pip3?)\s+install\b|\|\s*(?:\/\S*\/)?(?:ba|z|da|k|c|tc)?sh\b|\b(?:ba|z)?sh\s+-c\b|\b(?:python3?|perl|ruby|node|php)\s+-[ce]\b|\$\(/i;
+const risky = /\b(?:sudo|curl|nscurl|wget|osascript|base64|xattr|csrutil|spctl|launchctl|chmod|chown|killall)\b|\b(?:rm|mv|cp|dd|rmdir|unlink|ditto|crontab)\s+(?:[-~/*"']|\w+=)|\bopen\s+-\w|\s-(?:delete|exec)\b|\beval\s+["'`$]|\bdiskutil\s+(?:apfs\s+)?(?:erase|delete|partition|reformat|zero|random|secure|unmount|resize)|\btmutil\s+(?:delete|disable|thin|set|remove)|\bdefaults\s+(?:write|delete)\b|\b(?:brew|npm|pip3?)\s+install\b|\|\s*(?:\/\S*\/)?(?:ba|z|da|k|c|tc)?sh\b|\b(?:ba|z)?sh\s+-c\b|\b(?:python3?|perl|ruby|node|php)\s+-[a-z]\b|\$\(/i;
 const commands = (text, blocks, words) => {
   refuse('this command', text.match(new RegExp(`(?:${risky.source})[^]{0,40}`, 'i')));
   for (const line of blocks.flatMap((block) => block.split('\n'))) if (line.trim() && !reading(line)) refuse('a command that is not known to only read', [line.trim()]);
