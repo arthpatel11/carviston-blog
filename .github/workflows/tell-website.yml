@@ -1,0 +1,24 @@
+# Tells the website that a post was pushed, so it is fetched at once. The website looks by itself a few times a day too, but GitHub can
+# start those hours late or leave them out. The token may only start workflows of the website, not read or change its code.
+name: Tell the website
+
+on:
+  push:
+    branches: [main]
+    paths: ['posts/**', '.github/workflows/tell-website.yml']
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  tell:
+    name: Start Blog there
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          TOKEN: ${{ secrets.WEBSITE_TOKEN }}
+        run: |
+          curl -fsS --retry 5 --retry-all-errors -X POST \
+            -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/arthpatel11/Carviston/actions/workflows/blog.yml/dispatches -d '{"ref":"main"}'
