@@ -30,11 +30,11 @@ const sites = ['carviston.com', 'apple.com', 'stackexchange.com', 'wikipedia.org
   'eclecticlight.co', 'macrumors.com', '9to5mac.com', 'appleinsider.com', 'arstechnica.com', 'macworld.com', 'tidbits.com', 'sixcolors.com', 'mjtsai.com',
   'osxdaily.com', 'howtogeek.com', 'tomsguide.com', 'theverge.com', 'deepakness.com',
   'macpaw.com', 'daisydiskapp.com', 'mintstorage.app', 'omnigroup.com', 'freemacsoft.net', 'titanium-software.fr'];
-const links = (text) => { for (const [found] of text.matchAll(/https?:[^\s<>"'`)\]}]*/gi)) {
-  const link = URL.parse(found);
-  if (!link || link.protocol !== 'https:' || link.username || link.password || link.port || !sites.some((site) => link.hostname === site || link.hostname.endsWith(`.${site}`))) refuse('a link to a site that is not in its list', [found]);
-  if (/\.(?:dmg|pkg|mpkg|zip|gz|tgz|xz|iso|app|sh|command|scpt|jar|mobileconfig|shortcut)$/i.test(decodeURIComponent(link.pathname))) refuse('a link to a download', [found]);
-} };
+const link = (found) => {
+  const to = URL.parse(found);
+  if (!to || to.protocol !== 'https:' || to.username || to.password || to.port || !sites.some((site) => to.hostname === site || to.hostname.endsWith(`.${site}`))) refuse('a link to a site that is not in its list', [found]);
+  if (/\.(?:dmg|pkg|mpkg|zip|gz|tgz|xz|iso|app|sh|command|scpt|jar|mobileconfig|shortcut)$/i.test(decodeURIComponent(to.pathname))) refuse('a link to a download', [found]);
+};
 const reads = /^(?:(?:du|df|ls|ps|wc|head|tail|uptime|sw_vers|vm_stat|memory_pressure$|top -l|tmutil (?:list\w+|latestbackup|destinationinfo)|diskutil (?:list|info|apfs list)|system_profiler)(?: [\w~/.,:*%+ -]+)?|sort(?: -[hnrk\d]+)*|sysctl(?: -n)? [\w.]+)$/;
 const place = /^(?:[\w.@+-]+|(?:~|\/(?:Library|System|Users|Applications|Volumes|private|var|tmp))(?:\/(?:(?! -)[\w~/.,*+() -])*)?)$/;
 const reading = (line) => line.replace(/ 2>\/dev\/null/g, '').split('|').every((part) => reads.test(part.trim()));
@@ -46,7 +46,7 @@ const commands = (text, blocks, words) => {
 };
 const fence = /^ *(`{3,}|~{3,})[^\n]*\n([^]*?)\n *\1 *$/gm;
 const written = (post, text) => {
-  links(post);
+  for (const [found] of post.matchAll(/https?:[^\s<>"`)\]]*/gi)) link(found);
   commands(post, [...text.matchAll(fence)].map(([, , block]) => block), [...text.replace(fence, '').matchAll(/`([^`]+)`/g)].map(([, word]) => word));
 };
 
