@@ -19,6 +19,9 @@ jobs:
       - env:
           TOKEN: ${{ secrets.WEBSITE_TOKEN }}
         run: |
-          curl -fsS --retry 5 --retry-all-errors -X POST \
+          answer="$(curl -sS --retry 5 --retry-all-errors -o /dev/null -w '%{http_code}' -X POST \
             -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" \
-            https://api.github.com/repos/arthpatel11/Carviston/actions/workflows/blog.yml/dispatches -d '{"ref":"main"}'
+            https://api.github.com/repos/arthpatel11/carviston/actions/workflows/blog.yml/dispatches -d '{"ref":"main"}')"
+          echo "GitHub answered $answer"
+          # Started is 200 or 204. Anything else, a new address of the repository too, is a fault to be seen.
+          [ "$answer" = 200 ] || [ "$answer" = 204 ]
